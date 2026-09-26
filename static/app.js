@@ -759,6 +759,9 @@ $('#btn-search').onclick = () => {
 /* ── Noodopnames ───────────────────────────────────────────────────────────── */
 // Op een telefoon staat de kalender dichtgeklapt; een dag kiezen klapt hem weer dicht.
 $('#btn-kal').onclick = () => $('.kalenderkaart').classList.toggle('open');
+$('#btn-search').addEventListener('click', () => {
+  if (window.matchMedia('(max-width: 700px)').matches) $('.kalenderkaart').classList.remove('open');
+});
 $('#kal-dagen').addEventListener('click', e => {
   if (e.target.tagName === 'BUTTON' && window.matchMedia('(max-width: 700px)').matches) {
     $('.kalenderkaart').classList.remove('open');

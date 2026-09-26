@@ -7,8 +7,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/xpeng-32.png">
 <link rel="apple-touch-icon" href="img/xpeng-180.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=36">
 <link rel="stylesheet" href="viewer.css?v=37">
+<!-- Alleen een telefoon: smal scherm EN vingerbediening. Een smal Mac-venster en de iPad
+     vallen erbuiten, dus deze regels raken het bureaublad nooit. Zelfde opzet als de WineApp. -->
+<link rel="stylesheet" href="mobiel.css?v=2" media="(max-width: 640px) and (pointer: coarse)">
 </head>
 <body>
 <div class="wrap breed">
@@ -206,6 +209,6 @@
 </div>
 
 <script src="vendor/leaflet.js"></script>
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>

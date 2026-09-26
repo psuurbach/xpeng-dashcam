@@ -40,6 +40,17 @@ clip as a thumbnail.*
 - **Download** any clip.
 - **Light and dark theme**, and a **Dutch / English** switch that remembers your choice.
 
+### New in v0.4
+
+- **Phone layout.** A separate `mobiel.css` that only loads on a phone (narrow screen *and*
+  touch), so the desktop and iPad layouts are untouched. The time search folds away behind
+  *Pick a day*, trip buttons sit in a 2×2 grid, the player fills the screen with large
+  previous/next buttons, and everything respects the iPhone notch and home bar.
+- Fixed: on a narrow screen the language and settings buttons were hidden behind the theme
+  button.
+
+![Phone layout](docs/screenshot-phone.jpg)
+
 ### New in v0.3
 
 Contributed by [Steve Lea](https://github.com/stevelea) — thank you:

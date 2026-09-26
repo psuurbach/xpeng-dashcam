@@ -1,0 +1,79 @@
+/* ============================================================================
+   mobiel.css — ALLEEN voor een telefoon.
+   Geladen met: media="(max-width: 640px) and (pointer: coarse)"
+
+   Smal scherm EN vingerbediening. Een smal venster op de Mac (muis) en een iPad
+   (breder dan 640) vallen erbuiten, dus regels hier raken het bureaublad nooit.
+   Zelfde opzet als de WineApp. Uitgangspunten: tapdoelen ≥ 44 px, invoer 16 px
+   (kleiner laat iOS inzoomen), safe-area bij alles wat tegen een rand ligt.
+   ============================================================================ */
+
+/* ── Kop: één regel ondertitel, knoppen op vingermaat ─────────────────────── */
+.wrap { padding-top: calc(.6rem + env(safe-area-inset-top)); }
+header { gap: .5rem; margin-bottom: .7rem; }
+header h1 { font-size: 1.3rem; }
+header .sub {
+  font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.theme-toggle { width: 44px; height: 44px; }
+
+/* ── Zijkant: zoeken op tijd zit achter "Kies een dag", samen met de kalender ─
+   Anders nam het zoekvak een half scherm in, nog voordat je de dag ziet. */
+.zoekkaart { display: none; }
+.kalenderkaart.open ~ .zoekkaart { display: block; }
+.zoekvelden input { font-size: 16px; min-height: 44px; }
+.zoekkaart button { min-height: 44px; }
+.ikoonknop { min-height: 56px; }
+
+/* ── De dag: ritten links uitgelijnd en compacter ─────────────────────────── */
+.dagrit {
+  justify-content: flex-start; gap: .55rem; min-height: 48px;
+  padding: .55rem .75rem; font-size: .9rem;
+}
+.dagrit .duur { margin-left: auto; font-size: .72rem; }
+.uitleg { gap: .35rem .9rem; font-size: .64rem; }
+
+/* ── De rit: titel en labels bovenaan, vier knoppen als 2×2 ───────────────── */
+#ritkaart .cardhead {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; align-items: center;
+}
+#ritkaart .cardhead > h2,
+#ritkaart .cardhead > .routemerk,
+#ritkaart .cardhead > #ritweer { grid-column: 1 / -1; justify-self: start; }
+#ritkaart .cardhead > .spacer { display: none; }
+#ritkaart .cardhead > button { width: 100%; min-height: 44px; }
+/* Bij het dagoverzicht staan meten/route/zakelijk uit: dan niet vier grijze knoppen tonen */
+#ritkaart .cardhead > button:disabled { display: none; }
+.ritkaartje { height: 260px; }
+
+/* ── Beelden: twee kolommen, tekst leesbaar ───────────────────────────────── */
+.tile .meta { font-size: .74rem; }
+
+/* ── Speler en grote kaart: schermvullend, bediening binnen de safe-area ─────
+   Een zwevend venster boven de pagina liet op de telefoon de achterkant zien en
+   de knoppen liepen over drie regels. */
+.overlay { padding: 0; place-items: stretch; }
+.playerbox, .grotekaartbox {
+  width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0;
+  padding: calc(.6rem + env(safe-area-inset-top)) calc(.7rem + env(safe-area-inset-right))
+           calc(.6rem + env(safe-area-inset-bottom)) calc(.7rem + env(safe-area-inset-left));
+  overflow-y: auto;
+}
+.playerhead {
+  display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: start;
+}
+.playerhead > div:first-child { grid-column: 1; min-width: 0; }
+.playertitle { font-size: .98rem; }
+#p-close { grid-column: 2; grid-row: 1; min-height: 44px; }
+.playerhead > .spacer { display: none; }
+/* Beeldkeuze, exporteren en bewaren samen op één regel */
+.playerhead > .viewswitch, #p-export, #p-download { grid-row: 2; }
+.playerhead > .viewswitch { grid-column: 1 / -1; justify-self: start; }
+#p-export, #p-download { min-height: 44px; }
+.playerhead { grid-template-rows: auto auto auto; }
+#p-export { grid-row: 3; grid-column: 1; width: 100%; }
+#p-download { grid-row: 3; grid-column: 2; }
+.viewswitch button { min-height: 40px; padding: .4rem 1rem; }
+.playerbox video { max-height: none; flex: 1 1 auto; min-height: 0; object-fit: contain; border-radius: 8px; }
+.playernav button { min-height: 48px; min-width: 44%; justify-content: center; }
+.grotekaart { flex: 1; height: auto; min-height: 60vh; }

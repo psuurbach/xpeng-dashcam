@@ -235,14 +235,18 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--gold); border-bottom
 
   /* Regel 1: streep + titel + themaknop. Regel 2: syncknop over de volle breedte. */
   header {
-    display: grid; grid-template-columns: auto 1fr auto;
+    display: grid; grid-template-columns: auto 1fr repeat(3, auto);
     gap: .6rem .7rem; align-items: center; margin-bottom: .9rem;
   }
   header .sub { font-size: .76rem; }
   header .spacer { display: none; }
   header .titles { min-width: 0; }
   /* Expliciet plaatsen: anders schuift autoplaatsing de knop naar een eigen regel */
-  .theme-toggle { grid-column: 3; grid-row: 1; }
+  /* Rij 1, na de titel. Eerder stonden alle drie op kolom 3 en dus over elkaar heen:
+     alleen de themaknop was zichtbaar, taal en instellingen waren weg. */
+  .theme-toggle { grid-row: 1; }
+  header .titles { grid-column: 2; grid-row: 1; }
+  #btn-taal { grid-column: 3; } #btn-settings { grid-column: 4; } #btn-theme { grid-column: 5; }
   #btn-sync, #syncbar { grid-column: 1 / -1; width: 100%; }
   .brandbar { height: 34px; }
 
