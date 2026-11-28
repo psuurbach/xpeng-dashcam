@@ -207,11 +207,104 @@ hand. It is git-ignored, so your own paths never end up in a commit.
 | `thumbs` | Thumbnail size, quality and how many to make at once |
 | `trips.gap_seconds` | Gap after which a new trip starts (default 300) |
 | `thuis` | Your home coordinates. Optional; used as a starting point for routes. |
-| `logger` | Location logger URL. Optional; leave empty to disable routes. |
-| `photos` | Photo library path. Optional; only timestamps and coordinates are read. |
+| `logger` | URL of your own location logger, plus `volgorde` (which sources to prefer). Optional; see section 8. |
+| `photos` | Apple Photos library path (macOS only). Optional; only timestamps and coordinates are read. See section 8. |
 | `herinnering` | Reminder settings. Optional; leave `ha_url` empty to disable. |
 
 Leaving an optional section empty simply switches that feature off. Nothing breaks.
+
+---
+
+## 8. Routes on the map (optional)
+
+**The dashcam files contain no GPS.** There is no setting in the XPENG menus that adds a
+location to the video, and the app cannot read one from the picture. The only thing the
+files tell us is *when* they were recorded. Everything else — clips, trips, thumbnails,
+distance — works without a location, so you can skip this section entirely.
+
+To draw a route, the app needs to know where the car was at those moments. It can take
+that from three places, from best to roughest:
+
+### A location logger: a measured route
+
+This is the only way to get the road you actually drove. It is **not** an app you install
+from the App Store, and it is **not included** in this repository: it is a small service
+you run yourself, that stores the positions your phone reports and hands them out again.
+
+What it takes:
+
+1. **An app on your phone that reports its location in the background**, so you do not
+   have to start anything when you drive. Two free options that do this:
+   - [OwnTracks](https://owntracks.org) (iOS and Android, open source). It sends positions
+     to your own server over HTTP or MQTT. For driving, a fixed interval works better than
+     its default "significant changes" mode; an example configuration is in
+     `owntracks/rijden.otrc.example` (every 30 seconds or 100 metres).
+   - The [Home Assistant Companion app](https://companion.home-assistant.io), if you
+     already run Home Assistant. Its updates can be several minutes apart while driving,
+     which is enough for start and end points but gives a coarse track.
+2. **Something that stores those positions** — for example Home Assistant's history, or
+   the [OwnTracks Recorder](https://github.com/owntracks/recorder).
+3. **A small web endpoint** in front of that store that answers the question this app asks.
+   The viewer calls:
+
+   ```
+   GET <logger.url>/api/track?van=2026-08-13T10:15:00&tot=2026-08-13T10:30:00
+   ```
+
+   `van` and `tot` (*from* and *to*) are local times in the time zone from your settings.
+   It expects JSON back, points in time order:
+
+   ```json
+   {"punten": [
+     {"bron": "phone", "ts": "2026-08-13T08:15:04+00:00", "lat": 52.0907, "lon": 5.1214},
+     {"bron": "phone", "ts": "2026-08-13T08:15:34+00:00", "lat": 52.0929, "lon": 5.1272}
+   ]}
+   ```
+
+   `bron` (*source*) names the device. If you have more than one, list them in order of
+   preference in `config.json`:
+
+   ```json
+   "logger": { "url": "http://my-server:8080", "volgorde": ["phone", "car"] }
+   ```
+
+   Ready-made stores do not speak this format, so this part is a few lines of glue code
+   you write yourself. An adapter is not part of this project (yet).
+
+With a logger set, **Build route** in a trip draws the track as a solid green line:
+*measured*. To also give every trip a start and end point from the logger (useful for a
+source that only reports now and then, such as a car that reports only when parked), run:
+
+```bash
+./.venv/bin/python loggerpunten.py
+```
+
+### Points you already have: a reconstructed route
+
+Without a logger the app can still place a few known points along a trip and let a route
+planner ([OSRM](https://project-osrm.org), public server) draw the most likely road between
+them. That line is dashed: *reconstructed*, a plausible guess and not proof.
+
+- **Photos.** On a Mac, the app can read the time and coordinates of the photos in your
+  Apple Photos library — nothing else, and it never changes the library. A photo taken
+  during a trip, or up to 20 minutes before or after it (`photos.margin_min`), becomes a
+  point on the map. Set `photos.library`; **Build route** and `nieuwe_opnames.sh` pick
+  the photos up.
+- **Home.** Set `thuis` to your home coordinates and run `./.venv/bin/python thuis.py`
+  (again after each import). Trips are then assumed to start or end at home, except in
+  periods when a photo or logger point places you more than 50 km away. Such points show
+  as hollow ("assumed") so you can tell them apart.
+- **By hand.** `import_afgelezen.py` takes a list of times and place names (for example
+  read off road signs in the video), checks each name with a geocoder and adds only what
+  makes sense.
+
+### What is sent where
+
+- Positions from your logger stay between your logger and the viewer.
+- To draw a road, the coordinates of the points of one trip go to the public OSRM route
+  planner. Looking up a place name sends that name to OpenStreetMap's Nominatim.
+- If you would rather not use those public services, leave the location sections empty:
+  you then simply get no map.
 
 ---
 
@@ -247,8 +340,9 @@ its own trip. Lower or raise `trips.gap_seconds` in `config.json`.
 
 **No routes on the map**
 
-Routes need a location logger, which is optional and off by default. Without it you still
-get clips, trips, thumbnails and distance.
+The video files contain no location, so routes need an outside source: a location logger,
+photos or a home location. All are optional and off by default; see section 8. Without
+them you still get clips, trips, thumbnails and distance.
 
 **Port already in use**
 
