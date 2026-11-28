@@ -225,8 +225,9 @@ const CHEVRON_L = CHEVRON('M15 5l-7 7 7 7'), CHEVRON_R = CHEVRON('M9 5l7 7-7 7')
 
 /* ── Foto bovenaan ─────────────────────────────────────────────────────────────
    Toont wat eronder staat: een dag met zijn cijfers, of de titel van een lijst
-   (noodopnames, hard remmen, zoeken). Twee foto's; de keuze blijft bewaard. */
-const HEROFOTOS = ['garage', 'laadplein'];
+   (noodopnames, hard remmen, zoeken). Vier foto's (G9 en G6, garage en laadplein);
+   het knopje loopt ze rond en de keuze blijft bewaard. */
+const HEROFOTOS = ['garage', 'laadplein', 'g6-garage', 'g6-laadplein'];
 function fotoZetten(naam) {
   if (!HEROFOTOS.includes(naam)) naam = HEROFOTOS[0];
   $('#hero').dataset.foto = naam;

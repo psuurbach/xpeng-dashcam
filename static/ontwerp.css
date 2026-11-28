@@ -67,6 +67,8 @@ html[data-theme="light"] .rondknop .i-moon { display: block; }
 .hero { position: relative; height: 300px; margin: 0 0 22px; border-radius: 22px; overflow: hidden;
   background: #16171b url(img/hero_garage.jpg) center 61% / cover; color: #fff; }
 .hero[data-foto="laadplein"] { background-image: url(img/hero_laadplein.jpg); background-position: center 63%; }
+.hero[data-foto="g6-garage"] { background-image: url(img/hero_g6_garage.jpg); background-position: center 58%; }
+.hero[data-foto="g6-laadplein"] { background-image: url(img/hero_g6_laadplein.jpg); background-position: center 58%; }
 /* donker verloop links-onder: daar staat de witte tekst */
 .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(10,11,14,.82) 0%, rgba(10,11,14,.45) 45%, rgba(10,11,14,0) 75%),
@@ -189,6 +191,7 @@ button.metpijl svg { width: 16px; height: 16px; flex: none; }
   /* smal: de foto wordt van opzij afgesneden; schuif hem naar rechts, dan blijft de auto heel */
   .hero { height: 270px; background-position: 85% 60%; }
   .hero[data-foto="laadplein"] { background-position: 85% 60%; }
+  .hero[data-foto="g6-garage"], .hero[data-foto="g6-laadplein"] { background-position: 85% 58%; }
   .hero .pijlen { left: 18px; top: 16px; }
   .hero .fotowissel { right: 16px; top: 16px; }
   .hero .datum { left: 18px; right: 18px; bottom: 104px; }
