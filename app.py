@@ -23,6 +23,7 @@ import fotos as fotos_mod
 import fragment as fragment_mod
 import remmen as remmen_mod
 import weer as weer_mod
+import locaties as locaties_mod
 
 # Niet als constante vastleggen: de tijdzone staat in config.json en is via de
 # instellingenpagina te wijzigen. Een waarde die bij het importeren één keer
@@ -541,6 +542,40 @@ def api_locaties(van: str = '', tot: str = ''):
 def api_locaties_zoek(geocode: bool = True):
     margin = store.load_config().get('photos', {}).get('margin_min', 20)
     return fotos_mod.link_all(margin_min=margin, geocode=geocode)
+
+
+@app.post('/owntracks')
+async def owntracks_ontvangen(request: Request):
+    """Ingebouwde ontvanger voor de OwnTracks-app (HTTP-modus). Standaard uit; zie
+    locaties.py voor wat er wel en niet bewaard wordt."""
+    cfg = store.load_config()
+    weiger = locaties_mod.toegang(cfg, request.headers.get('authorization'))
+    if weiger == 'uit':
+        raise HTTPException(404, 'Not Found')
+    if weiger == 'geen wachtwoord ingesteld':
+        raise HTTPException(503, 'owntracks.wachtwoord ontbreekt in config.json')
+    if weiger:
+        return Response(status_code=401, headers={'WWW-Authenticate': 'Basic realm="dashcam"'})
+    ruw = await request.body()
+    if not ruw.strip():                 # leeg bericht (vriend verwijderd): negeren
+        return []
+    try:
+        bericht = json.loads(ruw)
+    except ValueError:
+        return []
+    apparaat = request.headers.get('x-limit-d') or request.query_params.get('d', '')
+    for b in (bericht if isinstance(bericht, list) else [bericht]):
+        locaties_mod.opslaan(b, apparaat, cfg=cfg)
+    return []                           # OwnTracks verwacht een JSON-lijst terug
+
+
+@app.get('/api/owntracks/stand')
+def owntracks_stand():
+    """Of de ontvanger aan staat, hoeveel punten er zijn en wanneer het laatste kwam.
+    Bewust geen posities: die gaan alleen naar de routeberekening."""
+    if not locaties_mod.aan():
+        return {'aan': False}
+    return {'aan': True, **locaties_mod.stand()}
 
 
 @app.get('/api/spoor')

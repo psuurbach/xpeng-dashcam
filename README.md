@@ -40,6 +40,16 @@ you get the map, the anchor points and every clip as a thumbnail.*
 - **Download** any clip.
 - **Light and dark theme**, and a **Dutch / English** switch that remembers your choice.
 
+### New in v0.6
+
+- **Optional OwnTracks receiver.** The dashcam files contain no GPS, so a route needs your
+  phone's positions. The [OwnTracks](https://owntracks.org) app (iOS and Android) can now
+  send them straight to the viewer, without a separate location logger. Off by default;
+  it only works with a password, keeps nothing but time, coordinates and accuracy, and
+  never hands the positions out again. Setup: [INSTALL.md, section 8](INSTALL.md#8-routes-on-the-map-optional).
+- INSTALL.md explains where routes come from: the receiver, your own logger, or photos,
+  home and place names for a rougher, reconstructed route.
+
 ### New in v0.5
 
 - **New look.** Warmer dark palette with a gold accent, a sticky top bar, softer cards and

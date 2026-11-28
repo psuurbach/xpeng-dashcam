@@ -27,6 +27,7 @@ import httpx
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import store
+import locaties
 
 NOMINATIM = 'https://nominatim.openstreetmap.org/search'
 OSRM = 'https://router.project-osrm.org/route/v1/driving/'
@@ -133,20 +134,11 @@ def keur_gelezen(con, trip, start=None):
 
 # ── Gemeten spoor ─────────────────────────────────────────────────────────────
 def gemeten_spoor(trip, marge_min=3, met_tijd=False):
-    """Echte GPS-punten van de locatie-logger, als die er zijn."""
-    basis = store.load_config().get('logger', {}).get('url')
-    if not basis:
-        return []
+    """Echte GPS-punten van de locatie-logger of de OwnTracks-ontvanger, als die er zijn."""
+    # externe logger (logger.url) of de ingebouwde OwnTracks-ontvanger, zie locaties.py
     van = (datetime.fromisoformat(trip['start_ts']) - timedelta(minutes=marge_min))
     tot = (datetime.fromisoformat(trip['end_ts']) + timedelta(minutes=marge_min))
-    try:
-        r = httpx.get(basis.rstrip('/') + '/api/track',
-                      params={'van': van.isoformat(timespec='seconds'),
-                              'tot': tot.isoformat(timespec='seconds')}, timeout=20)
-        r.raise_for_status()
-        punten = r.json().get('punten', [])
-    except Exception:
-        return []
+    punten = locaties.haal(van, tot, timeout=20)
     # De telefoon eerst: die meldt ook tijdens het rijden. De auto meldt alleen als
     # hij stilstaat en levert dus nooit een spoor.
     per_bron = {}

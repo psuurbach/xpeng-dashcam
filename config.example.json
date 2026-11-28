@@ -30,6 +30,12 @@
     "url": "",
     "volgorde": []
   },
+  "owntracks": {
+    "aan": false,
+    "gebruiker": "",
+    "wachtwoord": "",
+    "bewaar_dagen": 0
+  },
   "thuis": {
     "lat": null,
     "lon": null,

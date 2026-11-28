@@ -16,11 +16,10 @@ from datetime import datetime, timedelta
 from math import radians, sin, cos, asin, sqrt
 from pathlib import Path
 
-import httpx
-
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import store
+import locaties
 
 MARGE_MIN = 25          # zover voor en na een rit mag een punt vandaan komen
 
@@ -30,7 +29,12 @@ def bronnen(cfg):
 
     Geen volgorde ingesteld betekent geen bronnen: dan blijven de routes gewoon uit.
     Een vaste naam hier zou bij iedere andere gebruiker toch niets opleveren."""
-    return cfg.get('logger', {}).get('volgorde', [])
+    volgorde = cfg.get('logger', {}).get('volgorde', [])
+    # De ingebouwde OwnTracks-ontvanger heeft meestal één telefoon: zonder volgorde
+    # dan gewoon alle apparaten ('' = geen filter).
+    if not volgorde and locaties.aan(cfg):
+        return ['']
+    return volgorde
 
 
 def afstand_km(a, b, c, d):
@@ -41,18 +45,8 @@ def afstand_km(a, b, c, d):
 
 
 def haal(cfg, van, tot, bron=''):
-    basis = cfg.get('logger', {}).get('url')
-    if not basis:
-        return []
-    try:
-        r = httpx.get(basis.rstrip('/') + '/api/track',
-                      params={'van': van.isoformat(timespec='seconds'),
-                              'tot': tot.isoformat(timespec='seconds'), 'bron': bron},
-                      timeout=30)
-        r.raise_for_status()
-        return r.json().get('punten', [])
-    except Exception:
-        return []
+    # externe logger (logger.url) of de ingebouwde OwnTracks-ontvanger, zie locaties.py
+    return locaties.haal(van, tot, bron, timeout=30, cfg=cfg)
 
 
 def zet_ankers(con=None, cfg=None, vanaf=None):

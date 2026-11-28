@@ -208,6 +208,7 @@ hand. It is git-ignored, so your own paths never end up in a commit.
 | `trips.gap_seconds` | Gap after which a new trip starts (default 300) |
 | `thuis` | Your home coordinates. Optional; used as a starting point for routes. |
 | `logger` | URL of your own location logger, plus `volgorde` (which sources to prefer). Optional; see section 8. |
+| `owntracks` | Built-in receiver for the OwnTracks app: `aan` (on), `gebruiker` (user), `wachtwoord` (password), `bewaar_dagen` (days to keep, 0 = all). Off by default; see section 8. |
 | `photos` | Apple Photos library path (macOS only). Optional; only timestamps and coordinates are read. See section 8. |
 | `herinnering` | Reminder settings. Optional; leave `ha_url` empty to disable. |
 
@@ -223,13 +224,62 @@ files tell us is *when* they were recorded. Everything else — clips, trips, th
 distance — works without a location, so you can skip this section entirely.
 
 To draw a route, the app needs to know where the car was at those moments. It can take
-that from three places, from best to roughest:
+that from a few places, from best to roughest:
 
-### A location logger: a measured route
+### The simplest way: OwnTracks straight into the viewer
 
-This is the only way to get the road you actually drove. It is **not** an app you install
-from the App Store, and it is **not included** in this repository: it is a small service
-you run yourself, that stores the positions your phone reports and hands them out again.
+The viewer has a built-in receiver for [OwnTracks](https://owntracks.org), a free, open
+source app for iOS and Android that reports your phone's position in the background. You
+don't start anything when you drive. It is **off by default**.
+
+1. **Switch it on** in `config.json` and pick a user name and a long password of your own:
+
+   ```json
+   "owntracks": { "aan": true, "gebruiker": "me", "wachtwoord": "<your own long password>", "bewaar_dagen": 0 }
+   ```
+
+   Restart the viewer. Without a password the receiver stores nothing.
+
+2. **Point the app at it.** In the OwnTracks settings (the menu names differ a little
+   between iOS and Android):
+   - Mode: **HTTP**
+   - URL: `http://<address of the viewer>:8965/owntracks`
+   - Authentication: on, with the same user name and password
+   - Identification / device: a short name such as `phone`
+   - Leave payload encryption **off**: the viewer cannot decrypt it and ignores such
+     messages.
+
+   For a usable track while driving, use the *Move* monitoring mode. The example in
+   `owntracks/rijden.otrc.example` reports every 30 seconds or 100 metres; it costs
+   battery, so you may want it on only when you drive.
+
+3. **Check that it arrives:** open `http://<address of the viewer>:8965/api/owntracks/stand`.
+   It shows how many points were received and when the last one came — no positions.
+
+From then on, **Build route** in a trip draws the measured track for trips recorded while
+the app was reporting. Your phone has to be able to reach the viewer. On your home network
+that is automatic. When you are away, OwnTracks queues positions it cannot deliver and
+sends them later, according to its documentation; how many it keeps is not stated there,
+so after a long trip open the app at home once and let it catch up.
+
+What the viewer keeps, and what not:
+
+- Per position only the time, latitude, longitude, accuracy and the device name. Battery,
+  Wi-Fi network names, speed, regions and everything else in the message are dropped.
+- Everything goes into its own file, `data/locaties.db`. Delete that file and all
+  positions are gone. Set `bewaar_dagen` to, say, `365` to have older points removed
+  automatically.
+- There is no address that hands the positions out again; only the route drawing reads
+  them, inside the viewer.
+- Don't open the receiver to the internet without HTTPS in front of it (for example a
+  reverse proxy) — the password travels with every message.
+- If you also set `logger.url`, that external logger is used instead.
+
+### Your own location logger: a measured route
+
+If you already collect your positions somewhere else, the viewer can ask that service
+instead. This is not an app from the App Store either: it is a service you run yourself,
+that stores the positions your phone reports and hands them out again.
 
 What it takes:
 
@@ -269,7 +319,8 @@ What it takes:
    ```
 
    Ready-made stores do not speak this format, so this part is a few lines of glue code
-   you write yourself. An adapter is not part of this project (yet).
+   you write yourself. If you only use OwnTracks, the built-in receiver above saves you
+   that work.
 
 With a logger set, **Build route** in a trip draws the track as a solid green line:
 *measured*. To also give every trip a start and end point from the logger (useful for a
@@ -300,7 +351,8 @@ them. That line is dashed: *reconstructed*, a plausible guess and not proof.
 
 ### What is sent where
 
-- Positions from your logger stay between your logger and the viewer.
+- Positions from the built-in receiver or your logger stay between your phone, your
+  logger and the viewer.
 - To draw a road, the coordinates of the points of one trip go to the public OSRM route
   planner. Looking up a place name sends that name to OpenStreetMap's Nominatim.
 - If you would rather not use those public services, leave the location sections empty:
