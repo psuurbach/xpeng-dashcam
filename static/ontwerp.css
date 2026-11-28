@@ -1,0 +1,210 @@
+/* Ontwerp "Dagboek" (28-11-2026): foto bovenaan, pillen, zachte kaarten, goud accent.
+   Komt NA style.css en viewer.css en zet hun kleuren om naar dit palet; daarna per
+   onderdeel bijgewerkt. Alleen stijl: de opbouw van het ene scherm blijft zoals hij was.
+   Telefoonregels horen in mobiel.css (die komt hierna). */
+
+:root {
+  --bg: #141519; --kaart: #1d1f25; --kaart2: #262931; --ink: #eceae6; --muted: #9a968f; --lijn: #2d3038;
+  --goud: #e2b25a; --goudzacht: #3a3122; --knop: #e2b25a; --knoptekst: #1a1408; --schaduw: rgba(0,0,0,.7);
+  --kaartfilter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.5);
+  --lopen: #5a93e0; --fiets: #e08a3c; --rijden: #4cbf54;
+  /* oude namen, zodat alles wat er al staat meekleurt */
+  --card: var(--kaart); --bg-soft: var(--kaart2); --card-soft: var(--kaart2); --line: var(--lijn);
+  --gold: #c9973f; --gold-soft: var(--goud); --gold-deep: #9e7019; --grad: var(--knop);
+  --ok: var(--rijden);
+  --shadow: 0 10px 30px -22px var(--schaduw); --shadow-lift: 0 18px 40px -18px var(--schaduw);
+}
+html[data-theme="light"] {
+  --bg: #f6f3ee; --kaart: #fff; --kaart2: #f3ede2; --ink: #1f1d18; --muted: #77726a; --lijn: #e7e1d7;
+  --goud: #b8892f; --goudzacht: #f3e6c8; --knop: #1f1d18; --knoptekst: #fff; --schaduw: rgba(60,40,10,.35);
+  --kaartfilter: none;
+  --gold: #9e7019; --gold-soft: #b8892f; --gold-deep: #7a5a1f; --ok: #3e8a42;
+}
+body { background: var(--bg); color: var(--ink); transition: background .25s, color .25s; }
+button { font-family: inherit; }
+
+/* ── Knoppen: pillen ───────────────────────────────────────────────────────── */
+button, .btn { border-radius: 99px; background: var(--knop); color: var(--knoptekst); box-shadow: none; }
+button:hover:not(:disabled), .btn:hover { transform: none; box-shadow: none; filter: brightness(1.06); }
+button.ghost, .btn.ghost { background: var(--kaart2); color: var(--ink); border: 1px solid transparent; }
+button.ghost:hover:not(:disabled), .btn.ghost:hover { border-color: var(--lijn); filter: none; }
+button.small, .btn.small { height: 36px; padding: 0 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+input[type=date], input[type=time], select { box-shadow: none; border-radius: 12px; background: var(--bg); border: 1px solid var(--lijn); color-scheme: light dark; }
+html[data-theme="dark"] input[type=date], html[data-theme="dark"] input[type=time] { color-scheme: dark; }
+.pill { background: var(--kaart2); border: 0; color: var(--muted); padding: 3px 10px; font-size: 12px; }
+
+/* Pijlknop: een icoon in een rond vlak, nooit een teken */
+button.pijl { width: 38px; min-width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  display: inline-grid; place-items: center; }
+button.pijl svg { width: 20px; height: 20px; display: block; }
+
+/* ── Bovenbalk ─────────────────────────────────────────────────────────────── */
+.appbalk { height: 64px; display: flex; align-items: center; gap: 14px; margin: 0; flex-wrap: nowrap;
+  padding: 0 max(18px, calc((100vw - 1500px) / 2 + 1.1rem));
+  position: sticky; top: 0; z-index: 1000; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.appbalk .spacer { flex: 1; }
+.merk { display: flex; align-items: center; gap: 10px; font: 600 19px "Fraunces"; color: var(--ink); white-space: nowrap; }
+.merk i.brandmark { width: 34px; height: 34px; border-radius: 10px; background: var(--knop); position: relative;
+  -webkit-mask: none; mask: none; flex: none; }
+.merk i.brandmark::after { content: ""; position: absolute; inset: 9px 5px; background: var(--knoptekst);
+  -webkit-mask: url("img/xpeng-mark.png") no-repeat center / contain; mask: url("img/xpeng-mark.png") no-repeat center / contain; }
+html[data-theme="light"] .merk i.brandmark::after { background: #f0c46a; }
+.balksub { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rondknop { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1px solid var(--lijn); background: var(--kaart);
+  display: grid; place-items: center; color: var(--ink); cursor: pointer; padding: 0; box-shadow: none; }
+.rondknop:hover:not(:disabled) { filter: none; border-color: var(--goud); }
+.rondknop svg { width: 18px; height: 18px; }
+.rondknop .i-sun { display: block; } .rondknop .i-moon { display: none; }
+html[data-theme="light"] .rondknop .i-sun { display: none; }
+html[data-theme="light"] .rondknop .i-moon { display: block; }
+.taalknop { font: 600 12px "Lexend Deca"; letter-spacing: .04em; }
+
+/* ── Foto bovenaan ─────────────────────────────────────────────────────────── */
+.wrap { padding-top: 4px; }
+/* 300 px i.p.v. 270: bij 270 valt op een breed scherm de auto van het laadplein onderaan af.
+   Datum en cijfers staan links, de auto rechts blijft vrij. */
+.hero { position: relative; height: 300px; margin: 0 0 22px; border-radius: 22px; overflow: hidden;
+  background: #16171b url(img/hero_garage.jpg) center 61% / cover; color: #fff; }
+.hero[data-foto="laadplein"] { background-image: url(img/hero_laadplein.jpg); background-position: center 63%; }
+/* donker verloop links-onder: daar staat de witte tekst */
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10,11,14,.82) 0%, rgba(10,11,14,.45) 45%, rgba(10,11,14,0) 75%),
+              linear-gradient(0deg, rgba(10,11,14,.55) 0%, rgba(10,11,14,0) 55%); }
+.hero > * { position: relative; z-index: 1; }
+.hero .pijlen { position: absolute; left: 40px; top: 26px; display: flex; gap: 8px; }
+.hero button.pijl { border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.hero button.pijl:hover:not(:disabled) { background: rgba(255,255,255,.24); filter: none; }
+.hero button.pijl:disabled { opacity: .35; cursor: default; }
+.hero .fotowissel { position: absolute; right: 26px; top: 26px; }
+.hero .fotowissel svg { width: 18px; height: 18px; }
+.hero .datum { position: absolute; left: 40px; bottom: 122px; right: 45%; }
+.hero .wd { text-transform: uppercase; letter-spacing: .18em; font-size: 12px; opacity: .85; min-height: 1em; }
+.hero h1 { margin: 2px 0 0; font: 500 50px/1.05 "Fraunces"; color: #fff; letter-spacing: -.01em; }
+.hero .sub { margin-top: 8px; opacity: .9; font-size: 15px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cijfers { position: absolute; left: 40px; bottom: 26px; display: flex; gap: 10px; }
+.cijfers:empty { display: none; }
+.cijfer { min-width: 108px; padding: 11px 16px; border-radius: 16px; background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.cijfer b { display: block; font: 500 25px/1.1 "Fraunces"; white-space: nowrap; }
+.cijfer span { font-size: 12px; opacity: .85; }
+
+/* ── Kaarten ───────────────────────────────────────────────────────────────── */
+.card { border: 0; border-radius: 22px; padding: 18px 22px; background: var(--kaart);
+  box-shadow: 0 1px 0 var(--lijn), 0 10px 30px -22px var(--schaduw); margin-bottom: 18px; }
+.hoofd { grid-template-columns: 290px minmax(0, 1fr); gap: 22px; }
+.zijkant { top: 84px; }
+.zijkant .card { margin-bottom: 14px; }
+.cardhead { margin-bottom: 14px; gap: 10px; }
+.cardhead h2 { font: 500 22px "Fraunces"; }
+.zoekkaart h2 { font: 500 17px "Fraunces"; }
+.zoekvelden input { border-radius: 12px; border: 1px solid var(--lijn); background: var(--bg); height: 40px; }
+
+/* knoppen in de zijkant: pillen */
+.knoppenkaart { padding: 10px; }
+.knoppenrij { gap: 6px; }
+.ikoonknop { justify-content: flex-start; height: 40px; min-height: 40px; padding: 0 16px; border-radius: 99px;
+  background: transparent; border: 1px solid transparent; color: var(--ink); font: 500 14px "Lexend Deca"; }
+.ikoonknop svg { color: var(--goud); }
+.ikoonknop:hover:not(:disabled) { background: var(--kaart2); border-color: transparent; color: var(--ink); filter: none; }
+
+/* ── Kalender ──────────────────────────────────────────────────────────────── */
+.kalkop { gap: 6px; margin-bottom: 10px; }
+.kalkop .kal-maand { flex: 1.7; }
+.kalkop select { padding: 0 8px; border-radius: 99px; height: 34px; background: var(--kaart2); border: 0; font: 500 14px "Lexend Deca"; }
+.kalkop button.pijl { width: 34px; min-width: 34px; height: 34px; background: var(--kaart2); color: var(--ink); border: 0; }
+.kalkop button.pijl svg { width: 18px; height: 18px; }
+.kalkop button.pijl:disabled { opacity: .3; }
+.kaldag { border-radius: 50%; font-size: 13px; color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.kaldag:disabled { color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.kaldag.opname, html[data-theme="dark"] .kaldag.opname { color: var(--ink); font-weight: 600; }
+.kaldag.opname:hover:not(:disabled) { background: var(--kaart2); filter: none; }
+.kaldag.opname::before { content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: var(--rijden); }
+.kaldag.nood::after { bottom: 3px; left: calc(50% + 3px); }
+.kaldag.nood::before { left: calc(50% - 3px); }
+.kaldag.actief { background: var(--knop); color: var(--knoptekst); font-weight: 700; }
+.kaldag.actief::before { background: var(--knoptekst); }
+.kaldag.vandaag { border-color: var(--goud); }
+.stip.opname { background: var(--rijden); }
+
+/* ── Ritten van de dag ─────────────────────────────────────────────────────── */
+.dagritten { gap: 8px; }
+.dagrit { border-radius: 14px; background: var(--kaart2); border: 1px solid transparent; padding: 10px 14px; font-size: 14px; }
+.dagrit:hover:not(:disabled) { border-color: var(--lijn); transform: none; box-shadow: none; filter: none; }
+.dagrit.actief { border-color: var(--goud); background: var(--goudzacht); }
+.dagrit .km { color: var(--goud); }
+.dagrit .lijn { border-top-color: var(--rijden); }
+.dagrit .lijn.gereconstrueerd { border-top-color: var(--goud); }
+.dagrit .zak { background: var(--goud); color: var(--knoptekst); }
+.uitleg i.lijn { border-top-color: var(--rijden); }
+.uitleg i.lijn.gereconstrueerd { border-top-color: var(--goud); }
+#btn-zakelijk.aan { background: var(--knop); color: var(--knoptekst); border-color: transparent; }
+
+/* ── Rit: kaart en punten ──────────────────────────────────────────────────── */
+.ritkaartje { border: 0; border-radius: 14px; height: 340px; }
+.wpchip { background: var(--kaart2); border: 1px solid transparent; padding: 4px 12px; }
+.routemerk { border: 0; padding: 4px 10px; }
+.routemerk.gemeten, html[data-theme="dark"] .routemerk.gemeten { background: color-mix(in srgb, var(--rijden) 16%, transparent); color: var(--rijden); }
+.routemerk.gereconstrueerd { background: var(--kaart2); }
+
+/* ── Beelden ───────────────────────────────────────────────────────────────── */
+.grid { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.tile { border: 0; border-radius: 14px; background: var(--kaart2); }
+.tile:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px var(--schaduw); }
+.tile .shot { border-radius: 12px; margin: 6px 6px 0; }
+.tile .meta { padding: 8px 12px 10px; }
+.tile .meta .kmh { color: var(--goud); }
+.tile .badge { border-radius: 99px; }
+
+/* ── Leaflet: donkere tegels in donker thema ───────────────────────────────── */
+html[data-theme="dark"] .leaflet-tile { filter: none; }
+.leaflet-tile-pane { filter: var(--kaartfilter); }
+.leaflet-container { background: var(--kaart2); }
+.leaflet-bar { border: 0 !important; box-shadow: 0 6px 18px -8px var(--schaduw) !important; }
+.leaflet-bar a { background: var(--kaart) !important; color: var(--ink) !important; border-color: var(--lijn) !important; }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--kaart) 80%, transparent) !important; color: var(--muted) !important; }
+.leaflet-control-attribution a { color: var(--muted) !important; }
+.kaartlegenda { border: 0; border-radius: 14px; background: color-mix(in srgb, var(--kaart) 90%, transparent); }
+
+/* ── Vensters (speler, grote kaart, instellingen) ──────────────────────────── */
+.overlay { background: rgba(8,9,12,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.playerbox, .grotekaartbox { border: 0; border-radius: 22px; padding: 16px; background: var(--kaart); }
+.playertitle { font: 500 20px "Fraunces"; }
+.playerbox video { border-radius: 14px; }
+/* vorige/volgende: icoon + woord, geen pijlteken */
+button.metpijl svg { width: 16px; height: 16px; flex: none; }
+.viewswitch { border: 0; border-radius: 99px; background: var(--kaart2); padding: 3px; }
+.viewswitch button { border-radius: 99px; }
+.viewswitch button.active { background: var(--knop); color: var(--knoptekst); }
+.instelveld input { border-radius: 12px; background: var(--bg); }
+
+/* ── Breedtes ──────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .hoofd { grid-template-columns: 1fr; }
+  .zijkant { position: static; }
+  .appbalk { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); gap: 10px; }
+  .balksub { display: none; }
+  /* smal: de foto wordt van opzij afgesneden; schuif hem naar rechts, dan blijft de auto heel */
+  .hero { height: 270px; background-position: 85% 60%; }
+  .hero[data-foto="laadplein"] { background-position: 85% 60%; }
+  .hero .pijlen { left: 18px; top: 16px; }
+  .hero .fotowissel { right: 16px; top: 16px; }
+  .hero .datum { left: 18px; right: 18px; bottom: 104px; }
+  .hero h1 { font-size: 34px; }
+  .cijfers { left: 18px; right: 18px; bottom: 16px; gap: 8px; }
+  .cijfer { min-width: 0; flex: 1; padding: 10px 8px 10px 10px; }
+  .cijfer span { font-size: 11px; white-space: nowrap; }
+  .cijfer b { font-size: 20px; }
+}
+@media (max-width: 700px) {
+  /* op smal: de vier knoppen als vakjes naast elkaar (zie viewer.css) */
+  .ikoonknop { height: auto; justify-content: center; border-radius: 14px; background: var(--kaart2); padding: .55rem .3rem; }
+  .knoppenkaart { padding: 8px; }
+}
+@media (max-width: 640px) {
+  /* style.css maakt van de kop op smal een raster; de bovenbalk blijft één regel */
+  header.appbalk { display: flex; margin: 0; gap: 10px; padding: 0 14px; }
+  .appbalk .spacer { display: block; }
+}

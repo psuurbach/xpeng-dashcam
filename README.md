@@ -11,8 +11,8 @@ It runs entirely on your own machine. Nothing is uploaded anywhere.
 
 ![Day view with trips, map and thumbnails](docs/screenshot-day.jpg)
 
-*A day with four trips. Pick a trip and you get the map, the anchor points and every
-clip as a thumbnail.*
+*The demo day. The photo at the top shows the date and the day's totals; pick a trip and
+you get the map, the anchor points and every clip as a thumbnail.*
 
 ![Player with the speed bar](docs/screenshot-player.jpg)
 
@@ -39,6 +39,18 @@ clip as a thumbnail.*
 - **Player** with the front camera and, if your model records it, the 360 view.
 - **Download** any clip.
 - **Light and dark theme**, and a **Dutch / English** switch that remembers your choice.
+
+### New in v0.5
+
+- **New look.** Warmer dark palette with a gold accent, a sticky top bar, softer cards and
+  pill-shaped buttons. The light theme follows along. Map tiles are darkened in dark mode.
+- **A photo at the top** with the chosen day: weekday, date, time span and four tiles —
+  distance, time on the road, trips and clips. Two photos to choose from (a garage and a
+  charging plaza at dusk); the small round button on the photo switches between them and
+  the choice is remembered. Both photos are generated: no real car, number plate or place.
+- **Previous / next day** buttons on the photo jump to the nearest day with footage.
+- Arrows are icons now instead of text characters (‹ › ← →), so they sit properly centred.
+- The look lives in one extra stylesheet, `ontwerp.css`; the layout itself is unchanged.
 
 ### New in v0.4
 

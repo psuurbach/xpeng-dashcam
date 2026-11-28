@@ -23,6 +23,7 @@ VANAF = '2026-08-21'      # daarvoor heeft de logger geen posities
 OVERLAP_MIN = 3           # zoveel minuten samenval is genoeg om het dezelfde rit te noemen
 ONDERGRENS = 0.6          # map-match korter dan dit deel van de rauwe lijn = mislukt
 BOVENGRENS = 2.0
+MAX_KMH = 200             # gemiddeld sneller dan dit = geen autorit (vlucht)
 
 
 def _basis(cfg=None):
@@ -45,6 +46,10 @@ def dag_ritten(basis, dag, cache):
     uit = []
     for d in delen:
         if d.get('soort') != 'onderweg' or d.get('wijze') != 'rijden':
+            continue
+        # Een vlucht heet in de tracker soms ook 'rijden' (gemiddeld honderden km/h,
+        # dan plakte er ruim 1000 km aan een dashcamrit). Geen auto haalt dit.
+        if (d.get('gem_kmh') or 0) > MAX_KMH:
             continue
         vorm = d.get('spoor') or []
         km = d.get('km_weg')

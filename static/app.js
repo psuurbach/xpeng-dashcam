@@ -39,13 +39,15 @@ const TAALEN = {
   main_folder: 'the main folder',
   found: '{n} usable clips found in {where}.',
   theme: 'Switch theme',
+  trips_head: 'Trips', list_note: 'About this list', day_prev: 'Previous day with clips', day_next: 'Next day with clips',
+  photo_switch: 'Other photo', tile_km: 'driven', tile_time: 'on the road', tile_trips: 'trips', tile_clips: 'clips', tile_trip: 'trip', tile_clip: 'clip',
   day_pick: 'Pick a day', emergency_all: 'All emergency clips', map_all: 'Map of everything',
   brakes_all: 'Hard braking', export_clip: 'Export ±10 s',
   search_time: 'Search by time', search_btn: 'Find footage',
   route_measured: 'route measured', route_rebuilt: 'route reconstructed',
   route_none: 'no route known',
   measure_km: 'Measure distance', build_route: 'Build route', business: 'Business', business_tag: 'business',
-  footage: 'Footage', download: 'Download', prev: '\u2190 previous', next: 'next \u2192',
+  footage: 'Footage', download: 'Download', prev: 'previous', next: 'next',
   all_locations: 'All known locations', all: 'All', from: 'from', to: 'to',
   trip: 'Trip', loading: 'loading\u2026',
   days: 'days', until: 'to',
@@ -142,6 +144,8 @@ const TAALNL = {
   measure_km: 'Kilometers meten',
   build_route: 'Route bepalen',
   loading: 'laden…',
+  trips_head: 'Ritten', list_note: 'Over deze lijst', day_prev: 'Vorige dag met opnames', day_next: 'Volgende dag met opnames',
+  photo_switch: 'Andere foto', tile_km: 'gereden', tile_time: 'onderweg', tile_trips: 'ritten', tile_clips: 'opnames', tile_trip: 'rit', tile_clip: 'opname',
 };
 
 let taal = localStorage.getItem('dashcam-taal') || 'nl';
@@ -178,6 +182,7 @@ function taalZetten(nieuw) {
   try { kalenderKeuzes(); kalenderTekenen(); } catch (e) { /* kalender nog leeg */ }
   try { ondertitelZetten(); } catch (e) { /* overzicht nog niet geladen */ }
   $$('.kaartlegenda').forEach(legendaVullen);
+  heroTekenen();
 }
 
 const state = { dag: null, rit: null, momenten: [], open: -1, view: 'front' };
@@ -213,6 +218,73 @@ function themaZetten(t) {
 $('#btn-theme').onclick = () =>
   themaZetten(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 
+// Pijlen als icoon: de tekens ‹ › staan in het lettertype laag en uit het midden.
+const CHEVRON = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+  stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const CHEVRON_L = CHEVRON('M15 5l-7 7 7 7'), CHEVRON_R = CHEVRON('M9 5l7 7-7 7');
+
+/* ── Foto bovenaan ─────────────────────────────────────────────────────────────
+   Toont wat eronder staat: een dag met zijn cijfers, of de titel van een lijst
+   (noodopnames, hard remmen, zoeken). Twee foto's; de keuze blijft bewaard. */
+const HEROFOTOS = ['garage', 'laadplein'];
+function fotoZetten(naam) {
+  if (!HEROFOTOS.includes(naam)) naam = HEROFOTOS[0];
+  $('#hero').dataset.foto = naam;
+  localStorage.setItem('dashcam-hero', naam);
+}
+$('#btn-foto').onclick = () => {
+  const nu = HEROFOTOS.indexOf($('#hero').dataset.foto);
+  fotoZetten(HEROFOTOS[(nu + 1) % HEROFOTOS.length]);
+};
+fotoZetten(localStorage.getItem('dashcam-hero'));
+
+const hero = { dag: null, ritten: [], clips: 0 };
+
+function heroTekenen() {
+  if (!hero.dag) return;
+  const d = new Date(hero.dag + 'T12:00');
+  $('#dagweekdag').textContent = d.toLocaleDateString(loc(), { weekday: 'long' });
+  $('#dagtitel').textContent = d.toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' });
+  const r = hero.ritten;
+  $('#dagtelling').textContent = r.length
+    ? `${r[0].start_time} – ${r[r.length - 1].end_time}` : (hero.klaar ? t('no_trips') : '');
+  const km = r.reduce((s, x) => s + (x.km || 0), 0);
+  const min = r.reduce((s, x) => s + (x.minutes || 0), 0);
+  const duur = min >= 60 ? `${Math.floor(min / 60)}${taal === 'en' ? 'h' : 'u'} ${String(min % 60).padStart(2, '0')}m` : `${min}m`;
+  const tegels = [
+    // geen enkele rit gemeten: dan is 0 km niet waar
+    [r.some(x => x.km !== null) ? `${nf(km, 0)} km` : '– km', t('tile_km')], [duur, t('tile_time')],
+    [r.length, t(r.length === 1 ? 'tile_trip' : 'tile_trips')],
+    [hero.clips.toLocaleString(loc()), t(hero.clips === 1 ? 'tile_clip' : 'tile_clips')],
+  ];
+  $('#dagcijfers').innerHTML = hero.klaar
+    ? tegels.map(([b, s]) => `<div class="cijfer"><b>${b}</b><span>${s}</span></div>`).join('') : '';
+  pijlenZetten();
+}
+
+// Een lijst in plaats van een dag: titel op de foto, geen cijfers
+function heroLijst(boven) {
+  hero.dag = null;
+  $('#dagweekdag').textContent = boven || '';
+  $('#dagcijfers').innerHTML = '';
+  $('#dagkop').textContent = t('list_note');
+  pijlenZetten();
+}
+
+function dagNaast(stap) {
+  const dagen = Object.keys(kal.perDag).sort();
+  if (!dagen.length) return null;
+  const ref = state.dag || dagen[dagen.length - 1];
+  if (stap < 0) return dagen.filter(x => x < ref).pop();
+  return dagen.find(x => x > ref);
+}
+function pijlenZetten() {
+  $('#btn-dagvorige').disabled = !dagNaast(-1);
+  $('#btn-dagvolgende').disabled = !dagNaast(1);
+}
+$('#btn-dagvorige').onclick = () => { const d = dagNaast(-1); if (d) dagKiezen(d); };
+$('#btn-dagvolgende').onclick = () => { const d = dagNaast(1); if (d) dagKiezen(d); };
+
 /* ── Kalender ──────────────────────────────────────────────────────────────── */
 const kal = { perDag: {}, jaar: null, maand: null };
 
@@ -220,10 +292,10 @@ function kalenderOpbouwen() {
   const el = $('#kal-dagen');
   el.innerHTML = `
     <div class="kalkop">
-      <button class="kalpijl" data-stap="-1" title="${t('month_prev')}">‹</button>
+      <button class="kalpijl pijl" data-stap="-1" title="${t('month_prev')}">${CHEVRON_L}</button>
       <select class="kal-maand"></select>
       <select class="kal-jaar"></select>
-      <button class="kalpijl" data-stap="1" title="${t('month_next')}">›</button>
+      <button class="kalpijl pijl" data-stap="1" title="${t('month_next')}">${CHEVRON_R}</button>
     </div>
     <div class="kalweek">${WEEKDAYS().map(d => `<span>${d}</span>`).join('')}</div>
     <div class="kalgrid"></div>
@@ -295,7 +367,9 @@ async function dagKiezen(dag, autoRit = true) {
   const j = +dag.slice(0, 4), m = +dag.slice(5, 7) - 1;
   if (kal.jaar !== j || kal.maand !== m) maandTonen(j, m); else kalenderTekenen();
 
-  $('#dagtitel').textContent = longDay(dag);
+  Object.assign(hero, { dag, ritten: [], clips: 0, klaar: false });
+  heroTekenen();
+  $('#dagkop').textContent = t('trips_head');
   $('#dagritten').innerHTML = `<div class="muted">${t('loading')}</div>`;
   $('#beeldenkop').textContent = t('footage_day');
   $('#grid').innerHTML = '';
@@ -305,7 +379,9 @@ async function dagKiezen(dag, autoRit = true) {
     api(`api/day/${dag}`),
   ]);
 
-  $('#dagtelling').textContent = t('trips_clips', { n: ritten.trips.length, m: dagdata.moments.length });
+  if (state.dag !== dag) return;   // intussen verder geklikt
+  Object.assign(hero, { ritten: ritten.trips, clips: dagdata.moments.length, klaar: true });
+  heroTekenen();
   await ritLijstTekenen(ritten.trips);
   $('#beeldentelling').textContent = t('clips_n', { n: dagdata.moments.length });
   rasterTekenen(dagdata.moments, false);
@@ -742,6 +818,7 @@ async function zoekOpTijd(datum, tijd, venster = ZOEK_VENSTER) {
       ? t('clips_found', { n: r.moments.length })
       : t('nothing_then');
     ritSluiten();
+    heroLijst('Dashcam');
     $('#dagtitel').textContent = t('around', { date: datum, time: tijd || '12:00' });
     $('#dagtelling').textContent = '';
     $('#dagritten').innerHTML = '';
@@ -777,6 +854,7 @@ $('#btn-nood').onclick = async ev => {
   }
   alles.sort((a, b) => b.ts.localeCompare(a.ts));
   ritSluiten();
+  heroLijst('Dashcam');
   $('#dagtitel').textContent = t('emergency_title');
   $('#dagtelling').textContent = t('clips_n', { n: alles.length });
   $('#dagritten').innerHTML = `<div class="muted">${t('emergency_note')}</div>`;
@@ -800,6 +878,7 @@ $('#btn-rem').onclick = async ev => {
       .toLocaleDateString(taal === 'en' ? 'en-GB' : 'nl-NL', { month: 'long', year: 'numeric' }));
     const gelezen = maanden.length ? t('brakes_months').replace('{maanden}', maanden.join(', '))
       : r.momenten.length ? '' : t('brakes_none_read');
+    heroLijst('Dashcam');
     $('#dagtitel').textContent = t('brakes_title');
     $('#dagtelling').textContent = telling;
     $('#dagritten').innerHTML = `<div class="muted">${t('brakes_intro')} ${gelezen}</div>`;

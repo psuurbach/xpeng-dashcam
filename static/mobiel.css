@@ -15,7 +15,7 @@ header h1 { font-size: 1.3rem; }
 header .sub {
   font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.theme-toggle { width: 44px; height: 44px; }
+.rondknop { width: 44px; height: 44px; }
 
 /* ── Zijkant: zoeken op tijd zit achter "Kies een dag", samen met de kalender ─
    Anders nam het zoekvak een half scherm in, nog voordat je de dag ziet. */
